@@ -1,5 +1,8 @@
 package com.acme.demo.typehandlerdemo.handle.support;
 
+import org.springframework.core.annotation.Order;
+import org.springframework.stereotype.Component;
+
 /**
  * Test-only {@link ColorHandler} implementation that handles the {@link BlueColor} subtype.
  *
@@ -19,6 +22,8 @@ package com.acme.demo.typehandlerdemo.handle.support;
  * <p>This class is <strong>not</strong> intended for production use. Its behavior is deliberately simplistic
  * and exists solely to support unit tests of the TypeHandler resolution and dispatch infrastructure.
  */
+@Order(0)
+@Component
 public class BlueColorHandler implements ColorHandler<BlueColor> {
 
     @Override
