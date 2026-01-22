@@ -1,8 +1,8 @@
 package com.acme.demo.typehandlerdemo.handle.support;
 
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-@Component
 public class BlueColorHandler implements ColorHandler<BlueColor> {
 
     @Override
@@ -12,7 +12,7 @@ public class BlueColorHandler implements ColorHandler<BlueColor> {
 
     @Override
     public String handleColor(BlueColor color) {
-        return "Blue color handler: The color is: " + color.name() + "; makes me calm";
+        return color.name();
     }
 
 }

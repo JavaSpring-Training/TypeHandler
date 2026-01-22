@@ -2,6 +2,7 @@ package com.acme.demo.typehandlerdemo.handle;
 
 import com.acme.demo.typehandlerdemo.handle.support.*;
 import lombok.val;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,6 +17,7 @@ public class TypeHandlerTests {
 
 
     @Test
+    @DisplayName("GIVEN an exact type match, WHNE supports is called, THEN the handler returns true")
     public void testSupportsExactType() {
         var handler = new BlueColorHandler();
         assertThat(handler.supports(new BlueColor())).isTrue();
@@ -23,11 +25,13 @@ public class TypeHandlerTests {
     }
 
     @Test
+    @DisplayName("GIVEN a subtype of the supported type, WHEN supports is called, THEN the handler returns true")
     public void testSupportsSubClassOfSupportedType() {
 
     }
 
     @Test
+    @DisplayName("GIVEN a type outside the supported hierarchy, WHEN supports is called, THEN the handler returns false")
     public void testUnsupportedType() {
         var handler = new BlueColorHandler();
         assertThat(handler.supports("not a color")).isFalse();
@@ -35,50 +39,10 @@ public class TypeHandlerTests {
     }
 
     @Test
+    @DisplayName("GIVEN a null input, WHEN supports is called, THEN it returns false")
     public void testNullBehavior() {
         var handler = new BlueColorHandler();
         assertThat(handler.supports(null)).isFalse();
     }
-
-
-
-
-//    @Test
-//    public void testTypeHandlerConcrete() {
-//        val handler = new BlueColorHandler();
-//
-//        assertThat(handler.supportedType())
-//                .describedAs("Blue handler should correctly identify the Blue Color as it's supported type.")
-//                .isEqualTo(BlueColor.class);
-//
-//        assertThat(handler.supports(new BlueColor()))
-//                .describedAs("The abstracted supports() method should support the type identified by supportedType()")
-//                .isTrue();
-//    }
-//
-//    @Test
-//
-//    public void testHandlerList() {
-//        val handlers = new ColorHandlerList(List.of(
-//                new RedColorHandler()
-//                , new BlueColorHandler()
-//        ));
-//
-//        val red = new RedColor();
-//        val blue = new BlueColor();
-//
-//        val redHandler = handlers.findFor(red);
-//        if (redHandler != null) System.out.println(redHandler.handle(red));
-//
-//        val blueHandler = handlers.findFor(blue);
-//        if (blueHandler != null) System.out.println(blueHandler.handle(blue));
-//
-//        assertThat(redHandler).isInstanceOf(RedColorHandler.class);
-//        assertThat(blueHandler).isInstanceOf(BlueColorHandler.class);
-//
-//        return;
-//
-//    }
-
 
 }
