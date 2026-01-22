@@ -29,25 +29,25 @@ import java.util.List;
  * <p>Extending {@link ForwardingList} allows this class to hehave like a {@link List} of handlers while centralizing
  * handling logic.
  *
- * @param <TYPE>
- *     The common base type handled by all registered handlers (e.g. {@code Color})
- * @param <OUTPUT>
- *     The output type produced by the handlers
- * @param <HANDLER>
- *     The concrete handler type, which may support any subtype of {@code TYPE}.
- *     The {@code ? extends TYPE} bound is critical to allowing subtype-specific handlers
- *     (e.g. {@code TypeHandler<Red>} and {@code TypeHandler<Blue>}) to coexist in the same collection.
+ * @param <TYPE>    The common base type handled by all registered handlers (e.g. {@code Color})
+ * @param <OUTPUT>  The output type produced by the handlers
+ * @param <HANDLER> The concrete handler type, which may support any subtype of {@code TYPE}.
+ *                  The {@code ? extends TYPE} bound is critical to allowing subtype-specific handlers
+ *                  (e.g. {@code TypeHandler<Red>} and {@code TypeHandler<Blue>}) to coexist in the same collection.
  */
-@RequiredArgsConstructor
 @NoArgsConstructor
+@RequiredArgsConstructor
 public abstract class TypeHandlerList<TYPE, OUTPUT,
         HANDLER extends TypeHandler<? extends TYPE, OUTPUT>>
         extends ForwardingList<HANDLER> {
 
-    /** Logger used for handler resolution failures **/
+    /**
+     * Logger used for handler resolution failures
+     **/
     private static final Logger logger = LoggerFactory.getLogger(TypeHandlerList.class);
 
-    /**#
+    /**
+     * #
      * Backing list of handlers
      *
      * <p>Marked {@code NonNull} to enforce that a valid handler collection must be provided when using the
@@ -105,15 +105,11 @@ public abstract class TypeHandlerList<TYPE, OUTPUT,
      * "resolve -> validate -> handle" in one place and ensures that subtype-specific
      * handlers are only invoked with compatible values.
      *
-     * @param value
-     *      The value to be handled. The runtime type of this value is used to resolve and appropriate
-     *      {@link TypeHandler}. A {@code null} value is treated as unsupported and will result in an exception.
-     * @return
-     *      The output produced by the resolved handler for the given value.
-     *
-     * @throws UnsupportedTypeException
-     *      If no handler supports the runtime type of {@code value}, or if handler
-     *      resolution fails for any reason.
+     * @param value The value to be handled. The runtime type of this value is used to resolve and appropriate
+     *              {@link TypeHandler}. A {@code null} value is treated as unsupported and will result in an exception.
+     * @return The output produced by the resolved handler for the given value.
+     * @throws UnsupportedTypeException If no handler supports the runtime type of {@code value}, or if handler
+     *                                  resolution fails for any reason.
      */
     public OUTPUT handleOrThrow(TYPE value) {
         // Null is never "supported" by Class#isInstance, so treat it as unsupported
