@@ -2,6 +2,7 @@ package com.acme.demo.typehandlerdemo.handle.support;
 
 
 import com.acme.demo.typehandlerdemo.handle.TypeHandlerList;
+import com.acme.demo.typehandlerdemo.handle.resolve.ResolutionStrategy;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -52,8 +53,8 @@ public class ColorHandlerList extends TypeHandlerList<Color, String, ColorHandle
      * @param handlers The available {@link ColorHandler} implementations. This list order determines precedence when
      *                 multiple handlers match
      */
-    public ColorHandlerList(List<ColorHandler<? extends Color>> handlers) {
-        super(List.copyOf(handlers));
+    public ColorHandlerList(List<ColorHandler<? extends Color>> handlers, ResolutionStrategy resolutionStrategy) {
+        super(List.copyOf(handlers), resolutionStrategy);
     }
 
 }

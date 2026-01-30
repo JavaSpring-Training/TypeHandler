@@ -28,13 +28,11 @@ import lombok.NonNull;
  *          (enqueue, emit events, etc.) and don't naturally "return" anything.</li>
  * </ul>
  *
- * @param <TYPE>
- *      The common base type that this handler operates on (e.g. {@code Color}).
- *      Implementation amy internally support a specific subtype of this base.
- * @param <OUTPUT>
- *      The result type produced by this handler.
+ * @param <TYPE>   The common base type that this handler operates on (e.g. {@code Color}).
+ *                 Implementation amy internally support a specific subtype of this base.
+ * @param <OUTPUT> The result type produced by this handler.
  */
-public interface TypeHandler<TYPE, OUTPUT> {
+public interface TypeHandler<TYPE, OUTPUT> extends SupportsType<TYPE> {
 
     /**
      * Returns the concrete runtime type this handler supports.

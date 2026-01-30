@@ -17,7 +17,7 @@ import lombok.NonNull;
  *          (enqueue, emit events, etc.) and don't naturally "return" anything.</li>
  * </ul>
  */
-public interface VoidTypeHandler<TYPE> {
+public interface VoidTypeHandler<TYPE> extends SupportsType<TYPE> {
 
     /**
      * Returns the concrete runtime this handler supports.
@@ -39,7 +39,7 @@ public interface VoidTypeHandler<TYPE> {
      * <p>The default implementation relies on {@link Class#isInstance(Object)} rather than exact class equality,
      * allowing subclasses of the supported type to be handled when appropriate.
      *
-     * @param value a value to test (may be null)
+     * @param value a value to test (might be null)
      * @return true if {@code value} is an instance of {@link #supportedType()}
      */
     default boolean supports(Object value) {

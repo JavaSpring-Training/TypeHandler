@@ -1,5 +1,6 @@
 package com.acme.demo.typehandlerdemo.handle;
 
+import com.acme.demo.typehandlerdemo.handle.resolve.FirstMatchResolutionStrategy;
 import com.acme.demo.typehandlerdemo.handle.support.*;
 import lombok.val;
 import org.junit.jupiter.api.DisplayName;
@@ -18,7 +19,7 @@ public class TypeHandlerListTests {
         var list = new ColorHandlerList(List.of(
                 new RedColorHandler(),
                 new BlueColorHandler()
-        ));
+        ), new FirstMatchResolutionStrategy());
 
         var redHandler = list.findFor(new RedColor());
         assertThat(redHandler).isNotNull();
@@ -32,14 +33,14 @@ public class TypeHandlerListTests {
     @Test
     @DisplayName("GIVEN no matching handler exists, WHEN findFor is called, THEN it returns null")
     public void testFindForReturnsNullWhenNoMatch() {
-        var list = new ColorHandlerList(List.of(new BlueColorHandler()));
+        var list = new ColorHandlerList(List.of(new BlueColorHandler()), new FirstMatchResolutionStrategy());
         assertThat(list.findFor(new RedColor())).isNull();
     }
 
     @Test
     @DisplayName("GIVEN no handlers are registered, WHEN findFor is called, THEN it returns null")
     public void testFindForReturnsNullForEmptyHandlers() {
-        var list = new ColorHandlerList(List.of());
+        var list = new ColorHandlerList(List.of(), new FirstMatchResolutionStrategy());
         assertThat(list.findFor(new BlueColor())).isNull();
     }
 
@@ -49,7 +50,7 @@ public class TypeHandlerListTests {
         val list = new ColorHandlerList(List.of(
                 new BlueColorHandler(),
                 new RedColorHandler()
-        ));
+        ), new FirstMatchResolutionStrategy());
         assertThat(list.findFor(null)).isNull();
     }
 
@@ -62,7 +63,7 @@ public class TypeHandlerListTests {
         val list1 = new ColorHandlerList(List.of(
                 new AnyColorHandler(),
                 new BlueColorHandler()
-        ));
+        ), new FirstMatchResolutionStrategy());
         assertThat(Color.class)
                 .isEqualTo(list1.findFor(blue).supportedType());
 
@@ -70,7 +71,7 @@ public class TypeHandlerListTests {
         val list2 = new ColorHandlerList(List.of(
                 new BlueColorHandler(),
                 new AnyColorHandler()
-        ));
+        ), new FirstMatchResolutionStrategy());
         assertThat(BlueColor.class)
                 .isEqualTo(list2.findFor(blue).supportedType());
     }
@@ -81,7 +82,7 @@ public class TypeHandlerListTests {
         val list = new ColorHandlerList(List.of(
                 new BlueColorHandler(),
                 new RedColorHandler()
-        ));
+        ), new FirstMatchResolutionStrategy());
 
         val color = new BlueColor();
         val handler = list.findFor(color);
@@ -97,7 +98,7 @@ public class TypeHandlerListTests {
     public void testWhenResolutionFailsThrowUnsupportedTypeException() {
         val list = new ColorHandlerList(List.of(
                 new BlueColorHandler()
-        ));
+        ), new FirstMatchResolutionStrategy());
 
         assertThatThrownBy(() -> {
             list.handleOrThrow(new RedColor());

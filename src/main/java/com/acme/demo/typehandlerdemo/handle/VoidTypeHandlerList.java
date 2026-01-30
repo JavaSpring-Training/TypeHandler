@@ -1,10 +1,9 @@
 package com.acme.demo.typehandlerdemo.handle;
 
+import com.acme.demo.typehandlerdemo.handle.resolve.ResolutionStrategy;
 import com.google.common.collect.ForwardingList;
-import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
-import lombok.val;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -16,14 +15,17 @@ import java.util.List;
  * <p>Same resolution semantics as {@link TypeHandlerList}, but {@code handleOrThrow}
  * returns {@code void} and invokes {@link VoidTypeHandler#handle(Object)}.
  */
-@NoArgsConstructor
 @RequiredArgsConstructor
 public abstract class VoidTypeHandlerList<TYPE, HANDLER extends VoidTypeHandler<? extends TYPE>> extends ForwardingList<HANDLER> {
 
     private static final Logger logger = LoggerFactory.getLogger(VoidTypeHandlerList.class);
 
     @NonNull
-    protected List<HANDLER> handlers;
+    protected final List<HANDLER> handlers;
+
+    // @TODO generate comment for resolution strategy
+    @NonNull
+    protected final ResolutionStrategy resolutionStrategy;
 
 
     @NonNull
@@ -33,20 +35,11 @@ public abstract class VoidTypeHandlerList<TYPE, HANDLER extends VoidTypeHandler<
     }
 
     /**
-     * @param value the value to resolve a handler for (may be null)
+     * @param type the value to resolve a handler for (might be null)
      * @return the first matching handler, or null if none match
      */
-    public HANDLER findFor(TYPE value) {
-        val handler = handlers.stream()
-                .filter(h -> h.supports(value))
-                .findFirst()
-                .orElse(null);
-
-        if (handler == null) {
-            logger.error("Could not resolve handler for {}", value);
-        }
-
-        return handler;
+    public HANDLER findFor(TYPE type) {
+        return resolutionStrategy.resolve(handlers, type);
     }
 
     /**

@@ -18,7 +18,7 @@ package com.acme.demo.typehandlerdemo.handle.support;
  * <p>This class is <strong>not</strong> intended for production use. Its behavior is deliberately simplistic
  * and exists solely to support unit tests of the TypeHandler resolution and dispatch infrastructure.
  */
-public class BlueColor implements Color {
+public class BlueColor extends PrimaryColor {
 
     @Override
     public String name() {

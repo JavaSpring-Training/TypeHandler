@@ -1,7 +1,7 @@
 package com.acme.demo.typehandlerdemo.handle;
 
+import com.acme.demo.typehandlerdemo.handle.resolve.ResolutionStrategy;
 import com.google.common.collect.ForwardingList;
-import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.val;
@@ -35,7 +35,6 @@ import java.util.List;
  *                  The {@code ? extends TYPE} bound is critical to allowing subtype-specific handlers
  *                  (e.g. {@code TypeHandler<Red>} and {@code TypeHandler<Blue>}) to coexist in the same collection.
  */
-@NoArgsConstructor
 @RequiredArgsConstructor
 public abstract class TypeHandlerList<TYPE, OUTPUT,
         HANDLER extends TypeHandler<? extends TYPE, OUTPUT>>
@@ -54,7 +53,11 @@ public abstract class TypeHandlerList<TYPE, OUTPUT,
      * required-arguments constructor.
      */
     @NonNull
-    protected List<HANDLER> handlers;
+    protected final List<HANDLER> handlers;
+
+    // @TODO generate comment for resolution strategy
+    @NonNull
+    protected final ResolutionStrategy resolutionStrategy;
 
 
     /**
@@ -84,17 +87,8 @@ public abstract class TypeHandlerList<TYPE, OUTPUT,
      * @param type the value to resolve a handler for
      * @return the first matching handler, or {@code null} if none is found
      */
-    public HANDLER findFor(TYPE type) {
-        val handler = handlers.stream()
-                .filter(h -> h.supports(type))
-                .findFirst()
-                .orElse(null);
-
-        if (handler == null) {
-            logger.error("Could not resolve handler for %s");
-        }
-
-        return handler;
+    protected HANDLER findFor(TYPE type) {
+        return resolutionStrategy.resolve(handlers, type);
     }
 
     /**

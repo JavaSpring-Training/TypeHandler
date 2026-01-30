@@ -1,5 +1,6 @@
 package com.acme.demo.typehandlerdemo.handle;
 
+import com.acme.demo.typehandlerdemo.handle.resolve.FirstMatchResolutionStrategy;
 import com.acme.demo.typehandlerdemo.handle.support.*;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -39,7 +40,7 @@ public class SpringBootHandlerWiringTests {
     static class TestApp {
         @Bean
         ColorHandlerList colorHandlers(List<ColorHandler<? extends Color>> handlers) {
-            return new ColorHandlerList(handlers);
+            return new ColorHandlerList(handlers, new FirstMatchResolutionStrategy());
         }
     }
 
