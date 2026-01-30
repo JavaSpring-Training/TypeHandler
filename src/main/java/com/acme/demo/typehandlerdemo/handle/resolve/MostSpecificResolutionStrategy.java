@@ -97,16 +97,20 @@ public class MostSpecificResolutionStrategy implements ResolutionStrategy {
      * Uses BFS (breadth-first search) over superclass and interfaces.
      */
     static int typeDistance(Class<?> from, Class<?> to) {
+        // Fast path; exact type match means zero distance
         if (from.equals(to)) return 0;
+
+        // If 'to' is not assignable from 'from', there is no valid path in the type hierarchy
         if (!to.isAssignableFrom(from)) return Integer.MAX_VALUE;
 
-        record Node(Class<?> type, int distance) {
-        }
-
+        // Queue ensures breadth-first traversal, so the first time we encounter
+        // the target type is the shortest path
         Deque<Node> q = new ArrayDeque<>();
+
+        // Track visited types to avoid infinite loops in complex interface graphs
         Set<Class<?>> visited = new HashSet<>();
 
-        // ✅ seed BFS
+        // Seed the BFS with the starting runtime type at distance 0
         q.addLast(new Node(from, 0));
         visited.add(from);
 
@@ -114,15 +118,19 @@ public class MostSpecificResolutionStrategy implements ResolutionStrategy {
             Node node = q.removeFirst();
             Class<?> current = node.type();
 
+            // If we've reached the target supported type, return the distance accumulated so far
             if (current.equals(to)) {
                 return node.distance();
             }
 
+            // Visit the superclass (if any), increasing distance by one
             Class<?> sup = current.getSuperclass();
             if (sup != null && visited.add(sup)) {
                 q.addLast(new Node(sup, node.distance() + 1));
             }
 
+            // Visit all directly implemented interfaces, also increasing distance.
+            // Interfaces are treated the same as superclasses for distance purposes.
             for (Class<?> itf : current.getInterfaces()) {
                 if (visited.add(itf)) {
                     q.addLast(new Node(itf, node.distance() + 1));
@@ -130,7 +138,22 @@ public class MostSpecificResolutionStrategy implements ResolutionStrategy {
             }
         }
 
+        // Defensive fallback: should not be reached due to the assignable check above,
+        // but returning MAX_VALUE preserves the "not compatible" semantic.
         return Integer.MAX_VALUE;
+    }
+
+    /**
+     * Treat the Java hierarchy as a graph:
+     * <ul>
+     *     <li>Nodes are classes and interfaces</li>
+     *     <li>Edges connect a type to its superclass and implemented interfaces</li>
+     * </ul>
+     *
+     * <p>\We perform a breadth-first search (BFS) starting from the runtime type to find
+     * the shortest path to the supported type.
+     */
+    record Node(Class<?> type, int distance) {
     }
 
 }
