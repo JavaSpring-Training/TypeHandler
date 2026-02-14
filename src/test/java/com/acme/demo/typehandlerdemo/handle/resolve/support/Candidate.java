@@ -1,6 +1,7 @@
 package com.acme.demo.typehandlerdemo.handle.resolve.support;
 
 import com.acme.demo.typehandlerdemo.handle.SupportsType;
+import org.jspecify.annotations.NonNull;
 
 /**
  * Simple candidate implementation that participates in resolution.
@@ -17,7 +18,7 @@ public class Candidate<T> implements SupportsType<T> {
     }
 
     @Override
-    public Class<? extends T> supportedType() {
+    public @NonNull Class<? extends T> supportedType() {
         return supported;
     }
 

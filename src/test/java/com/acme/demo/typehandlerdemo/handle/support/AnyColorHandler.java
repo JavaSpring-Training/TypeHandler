@@ -1,5 +1,6 @@
 package com.acme.demo.typehandlerdemo.handle.support;
 
+import lombok.NonNull;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
@@ -28,7 +29,7 @@ import org.springframework.stereotype.Component;
 public class AnyColorHandler implements ColorHandler<Color> {
 
     @Override
-    public Class<Color> supportedType() {
+    public @NonNull Class<Color> supportedType() {
         return Color.class;
     }
 

@@ -4,6 +4,15 @@ import com.acme.demo.typehandlerdemo.handle.SupportsType;
 import com.acme.demo.typehandlerdemo.handle.TypeHandler;
 
 import java.util.List;
+// TODO ExactTypeOnlyResolutionStrategy
+// TODO MostSpecificExactThenAssignableResolutionStrategy
+// TODO PriorityFirstResolutionStrategy
+// TODO SpecificityFirstThenPriorityResolutionStrategy
+// TODO PreferConcreteOverInterfaceResolutionStrategy
+// TODO SealedHierarchyResolutionStrategy (opt-in strictness)
+// TODO CompositeResolutionStrategy (pipeline)
+// TODO BestScoreResolutionStrategy
+// TODO AllMatchResolutionStrategy
 
 /**
  * Strategy interface responsible for selecting the most appropriate

@@ -1,9 +1,16 @@
 package com.acme.demo.typehandlerdemo.handle.resolve;
 
 import com.acme.demo.typehandlerdemo.handle.SupportsType;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
+import org.springframework.web.servlet.HandlerAdapter;
 
 import java.util.*;
+
+import static com.acme.demo.typehandlerdemo.handle.resolve.LogMessage.*;
+import static com.acme.demo.typehandlerdemo.logging.Logger.debug;
+import static com.acme.demo.typehandlerdemo.logging.Logger.trace;
 
 /**
  * {@link ResolutionStrategy} implementation that selects the <em>most specific</em>
@@ -40,6 +47,13 @@ import java.util.*;
 @Component
 public class MostSpecificResolutionStrategy implements ResolutionStrategy {
 
+    private static final Logger logger = LoggerFactory.getLogger(MostSpecificResolutionStrategy.class);
+    private final HandlerAdapter handlerAdapter;
+
+    public MostSpecificResolutionStrategy(HandlerAdapter handlerAdapter) {
+        this.handlerAdapter = handlerAdapter;
+    }
+
     /**
      *
      * @param type       the runtime type we want to handle (might be null)
@@ -65,29 +79,44 @@ public class MostSpecificResolutionStrategy implements ResolutionStrategy {
         int bestDistance = Integer.MAX_VALUE;
 
         // Evaluate each candidate independently; resolution is side-effect free
-        for (H h : candidates) {
+        for (H candidate : candidates) {
 
             // Retrieve the handler's declared supported type token
-            Class<?> supported = h.supportedType();
+            Class<?> supported = candidate.supportedType();
 
             // Skip handlers whose supported type is not compatible with the runtime value
             if (!supported.isInstance(type)) {
+                trace(logger, mostSpecificRejected(runtimeType, candidate, supported));
                 continue;
             }
 
             // Compute the inheritence/interface distance between the runtime
             // type and the handler's supported type
-            int d = typeDistance(runtimeType, supported);
+            int distance = typeDistance(runtimeType, supported);
+
+            trace(logger, mostSpecificCandidate(runtimeType, candidate, supported, distance));
 
             // Prefer the handler with the smallest distance (closest match).
             // Ties are intentionally left unresolved here and will fall back
             // to list order to ensure deterministic behavior
-            if (d < bestDistance) {
-                bestDistance = d;
-                best = h;
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                best = candidate;
+
+                trace(logger, mostSpecificNewBest(runtimeType, candidate, supported, distance));
             }
             // tie-breaker: keep earliest in list order on equal distance
+            else if (distance == bestDistance) {
+                trace(logger, mostSpecificTieKeptEarlier(runtimeType, best, handlerAdapter, distance));
+            }
         }
+
+        // Final outcome logging
+        if (best == null) {
+            debug(logger, mostSpecificNoMatch(runtimeType, candidates));
+        }
+
+        debug(logger, mostSpecificResolved(runtimeType, best, best.supportedType(), bestDistance, candidates));
 
         return best;
     }

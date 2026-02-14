@@ -3,7 +3,6 @@ package com.acme.demo.typehandlerdemo.handle;
 import com.acme.demo.typehandlerdemo.handle.resolve.ResolutionStrategy;
 import com.google.common.collect.ForwardingList;
 import lombok.NonNull;
-import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -14,23 +13,42 @@ import java.util.List;
  *
  * <p>Same resolution semantics as {@link TypeHandlerList}, but {@code handleOrThrow}
  * returns {@code void} and invokes {@link VoidTypeHandler#handle(Object)}.
+ *
+ * <h3>Construction</h3>
+ * <p>Instances are constructed with:
+ * <ul>
+ *     <li><b>a list of handlers</b> - the available side-effect handlers</li>
+ *     <li><b>a resolution strategy</b> - defining how the appropriate handler is selected
+ *         for a given runtime value</li>
+ * </ul>
  */
-@RequiredArgsConstructor
-public abstract class VoidTypeHandlerList<TYPE, HANDLER extends VoidTypeHandler<? extends TYPE>> extends ForwardingList<HANDLER> {
+public abstract class VoidTypeHandlerList<TYPE, HANDLER extends VoidTypeHandler<? extends TYPE>>
+        extends ForwardingList<HANDLER>
+        implements HandlerSummary {
 
     private static final Logger logger = LoggerFactory.getLogger(VoidTypeHandlerList.class);
 
     @NonNull
     protected final List<HANDLER> handlers;
 
-    // @TODO generate comment for resolution strategy
     @NonNull
     protected final ResolutionStrategy resolutionStrategy;
 
 
+    public VoidTypeHandlerList(@NonNull List<HANDLER> handlers, @NonNull ResolutionStrategy resolutionStrategy) {
+        this.handlers = List.copyOf(handlers);
+        this.resolutionStrategy = resolutionStrategy;
+    }
+
     @NonNull
     @Override
     protected List<HANDLER> delegate() {
+        return handlers;
+    }
+
+    @NonNull
+    @Override
+    public List<HANDLER> getHandlers() {
         return handlers;
     }
 

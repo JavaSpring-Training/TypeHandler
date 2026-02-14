@@ -1,10 +1,18 @@
 package com.acme.demo.typehandlerdemo.handle.resolve;
 
 import com.acme.demo.typehandlerdemo.handle.SupportsType;
+import lombok.val;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+
+import static com.acme.demo.typehandlerdemo.handle.resolve.LogMessage.firstMatchEvaluating;
+import static com.acme.demo.typehandlerdemo.handle.resolve.LogMessage.firstMatchResolved;
+import static com.acme.demo.typehandlerdemo.logging.Logger.debug;
+import static com.acme.demo.typehandlerdemo.logging.Logger.trace;
 
 /**
  * {@link ResolutionStrategy} implementation that selects the <em>first</em> compatible
@@ -43,6 +51,8 @@ import java.util.List;
 @Component
 public class FirstMatchResolutionStrategy implements ResolutionStrategy {
 
+    private static final Logger logger = LoggerFactory.getLogger(FirstMatchResolutionStrategy.class);
+
     /**
      * Resolves the first handler in the candidate list whose {@code SupportedType()}
      * matches the provided runtime type.
@@ -61,10 +71,17 @@ public class FirstMatchResolutionStrategy implements ResolutionStrategy {
     public <TYPE, H extends SupportsType<? extends TYPE>> H resolve(List<? extends H> candidates, TYPE value) {
         if (value == null) return null;
 
-        return candidates.stream()
+        val handler = candidates.stream()
+                .peek(h -> trace(logger, firstMatchEvaluating(value, h)))
                 .filter(h -> h.supports(value))
                 .findFirst()
                 .orElse(null);
+
+        if (handler != null) {
+            debug(logger, firstMatchResolved(value, handler));
+        }
+
+        return handler;
     }
 
 }

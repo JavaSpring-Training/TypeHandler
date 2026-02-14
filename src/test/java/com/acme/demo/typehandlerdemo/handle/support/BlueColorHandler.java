@@ -1,5 +1,6 @@
 package com.acme.demo.typehandlerdemo.handle.support;
 
+import org.jspecify.annotations.NonNull;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
@@ -27,7 +28,7 @@ import org.springframework.stereotype.Component;
 public class BlueColorHandler implements ColorHandler<BlueColor> {
 
     @Override
-    public Class<BlueColor> supportedType() {
+    public @NonNull Class<BlueColor> supportedType() {
         return BlueColor.class;
     }
 

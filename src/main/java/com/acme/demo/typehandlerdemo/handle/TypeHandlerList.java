@@ -2,13 +2,17 @@ package com.acme.demo.typehandlerdemo.handle;
 
 import com.acme.demo.typehandlerdemo.handle.resolve.ResolutionStrategy;
 import com.google.common.collect.ForwardingList;
+import com.google.gson.Gson;
 import lombok.NonNull;
-import lombok.RequiredArgsConstructor;
 import lombok.val;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.List;
+import java.util.stream.Collectors;
+
+import static com.acme.demo.typehandlerdemo.handle.resolve.LogMessage.*;
+import static com.acme.demo.typehandlerdemo.logging.Logger.*;
 
 /**
  * Abstract registry and delegating collection for {@link TypeHandler} instances.
@@ -29,36 +33,42 @@ import java.util.List;
  * <p>Extending {@link ForwardingList} allows this class to hehave like a {@link List} of handlers while centralizing
  * handling logic.
  *
+ * <h3>Construction</h3>
+ * <p>Instances are constructed with:
+ * <ul>
+ *     <li><b>a list of handlers</b> - treated as an immutable, ordered collection representing the available candidates
+ *          for resolution</li>
+ *     <li><b>a resolution strategy</b> - defining how a matching handler is selected (for example, "first match wins"
+ *          or "most specific wins")</li>
+ * </ul>
+ *
+ * <p>The handler list is expected to be defensively copied at construction time to prevent external mutation and to
+ * preserve deterministic behavior.
+ *
  * @param <TYPE>    The common base type handled by all registered handlers (e.g. {@code Color})
  * @param <OUTPUT>  The output type produced by the handlers
  * @param <HANDLER> The concrete handler type, which may support any subtype of {@code TYPE}.
  *                  The {@code ? extends TYPE} bound is critical to allowing subtype-specific handlers
  *                  (e.g. {@code TypeHandler<Red>} and {@code TypeHandler<Blue>}) to coexist in the same collection.
  */
-@RequiredArgsConstructor
 public abstract class TypeHandlerList<TYPE, OUTPUT,
         HANDLER extends TypeHandler<? extends TYPE, OUTPUT>>
-        extends ForwardingList<HANDLER> {
+        extends ForwardingList<HANDLER>
+        implements HandlerSummary {
 
-    /**
-     * Logger used for handler resolution failures
-     **/
     private static final Logger logger = LoggerFactory.getLogger(TypeHandlerList.class);
 
-    /**
-     * #
-     * Backing list of handlers
-     *
-     * <p>Marked {@code NonNull} to enforce that a valid handler collection must be provided when using the
-     * required-arguments constructor.
-     */
     @NonNull
     protected final List<HANDLER> handlers;
 
-    // @TODO generate comment for resolution strategy
     @NonNull
     protected final ResolutionStrategy resolutionStrategy;
 
+
+    public TypeHandlerList(@NonNull List<HANDLER> handlers, @NonNull ResolutionStrategy resolutionStrategy) {
+        this.handlers = List.copyOf(handlers);
+        this.resolutionStrategy = resolutionStrategy;
+    }
 
     /**
      * Provides the delegate list for {@link ForwardingList}.
@@ -71,6 +81,13 @@ public abstract class TypeHandlerList<TYPE, OUTPUT,
     @NonNull
     @Override
     protected List<HANDLER> delegate() {
+        return handlers;
+    }
+
+
+    @NonNull
+    @Override
+    public List<HANDLER> getHandlers() {
         return handlers;
     }
 
@@ -113,12 +130,16 @@ public abstract class TypeHandlerList<TYPE, OUTPUT,
         val handler = findFor(value);
 
         if (handler == null) {
-            // no handler matched the runtime typ
+            // no handler matched the runtime type
+            warn(logger, noHandlerResolved(value, resolutionStrategy, handlers));
             throw new UnsupportedTypeException(null, Object.class, null);
         }
 
+        debug(logger, resolvedHandler(value, handler, resolutionStrategy));
+
         // Defensive: findFor() should already ensure this, but keep the boundary strict.
         if (!handler.supports(value)) {
+            error(logger, resolvedHandlerNotSupportingValue(value, handler, resolutionStrategy));
             throw new UnsupportedTypeException(null, Object.class, null);
         }
 
@@ -130,5 +151,25 @@ public abstract class TypeHandlerList<TYPE, OUTPUT,
 
         return baseHandler.handle(value);
     }
+
+    private String serializeCandidateList(List<? extends SupportsType<?>> candidates) {
+        List<String> names = candidates.stream()
+                .map(candidate -> (candidate == null) ? "null" : candidate.getClass().getSimpleName())
+                .collect(Collectors.toList());
+
+        Gson gson = new Gson();
+        return gson.toJson(names);
+    }
+
+//    /**
+//     * Lazily serialize, knowing the {@link HandlerSerializer} maintains
+//     * cache of handler sets.
+//     *
+//     * @return JSON summary of the configured handlers
+//     */
+//    @Override
+//    public String toJson() {
+//        return HandlerSerializer.toJson(handlers);
+//    }
 
 }

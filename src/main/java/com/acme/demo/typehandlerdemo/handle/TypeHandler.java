@@ -42,7 +42,7 @@ public interface TypeHandler<TYPE, OUTPUT> extends SupportsType<TYPE> {
      *
      * @return the {@link Class} object representing the supported subtype
      */
-    Class<? extends TYPE> supportedType();
+    @org.jspecify.annotations.NonNull Class<? extends TYPE> supportedType();
 
     /**
      * Determines whether this handler can handle the given value.

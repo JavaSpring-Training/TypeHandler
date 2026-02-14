@@ -44,6 +44,7 @@ public interface ColorHandler<COLOR extends Color> extends TypeHandler<Color, St
      * @return the supported {@link Color} subtype
      */
     @Override
+    @lombok.NonNull
     Class<COLOR> supportedType();
 
     /**

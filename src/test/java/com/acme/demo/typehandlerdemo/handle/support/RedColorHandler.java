@@ -1,5 +1,7 @@
 package com.acme.demo.typehandlerdemo.handle.support;
 
+import org.jspecify.annotations.NonNull;
+
 /**
  * Test-only {@link ColorHandler} implementation that handles the {@link RedColor} subtype.
  *
@@ -22,7 +24,7 @@ package com.acme.demo.typehandlerdemo.handle.support;
 public class RedColorHandler implements ColorHandler<RedColor> {
 
     @Override
-    public Class<RedColor> supportedType() {
+    public @NonNull Class<RedColor> supportedType() {
         return RedColor.class;
     }
 

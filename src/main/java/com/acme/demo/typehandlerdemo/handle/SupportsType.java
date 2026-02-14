@@ -1,5 +1,7 @@
 package com.acme.demo.typehandlerdemo.handle;
 
+import lombok.NonNull;
+
 /**
  * Minimal contract or components that declare support for a specific runtime type (or subtype) and can
  * determine whether a given value is compatible.
@@ -28,13 +30,14 @@ package com.acme.demo.typehandlerdemo.handle;
 public interface SupportsType<TYPE> {
 
     /**
-     * Returns the runtimne {@link Class} token representing the type (or subtype) supported by this component.
+     * Returns the runtime {@link Class} token representing the type (or subtype) supported by this component.
      *
      * <p>The returned class is used for runtime resolution and must be compatible with the generic
-     * {@code TYPE} paraemter.
+     * {@code TYPE} parameter.
      *
      * @return the supported runtime type token
      */
+    @NonNull
     Class<? extends TYPE> supportedType();
 
     /**
