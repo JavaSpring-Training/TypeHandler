@@ -1,0 +1,7 @@
+spring:
+  application:
+    name: TypeHandler
+
+app:
+  shape:
+    resolution-strategy: most-specific

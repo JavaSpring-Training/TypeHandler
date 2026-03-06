@@ -50,6 +50,8 @@ import java.util.List;
  */
 public interface ResolutionStrategy {
 
+    String getName();
+
     /**
      * Selects the best handler for the provided value
      *

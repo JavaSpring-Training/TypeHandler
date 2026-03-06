@@ -4,7 +4,6 @@ import com.acme.demo.typehandlerdemo.handle.SupportsType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
-import org.springframework.web.servlet.HandlerAdapter;
 
 import java.util.*;
 
@@ -48,10 +47,11 @@ import static com.acme.demo.typehandlerdemo.logging.Logger.trace;
 public class MostSpecificResolutionStrategy implements ResolutionStrategy {
 
     private static final Logger logger = LoggerFactory.getLogger(MostSpecificResolutionStrategy.class);
-    private final HandlerAdapter handlerAdapter;
 
-    public MostSpecificResolutionStrategy(HandlerAdapter handlerAdapter) {
-        this.handlerAdapter = handlerAdapter;
+
+    @Override
+    public String getName() {
+        return "most-specific";
     }
 
     /**
@@ -107,13 +107,18 @@ public class MostSpecificResolutionStrategy implements ResolutionStrategy {
             }
             // tie-breaker: keep earliest in list order on equal distance
             else if (distance == bestDistance) {
-                trace(logger, mostSpecificTieKeptEarlier(runtimeType, best, handlerAdapter, distance));
+                trace(logger, mostSpecificTieKeptEarlier(runtimeType, best, candidate, distance));
             }
         }
 
         // Final outcome logging
         if (best == null) {
             debug(logger, mostSpecificNoMatch(runtimeType, candidates));
+        }
+
+        if (best == null) {
+            debug(logger, mostSpecificNoMatch(runtimeType, candidates));
+            return null; // fail fast and avoid dereferencing best
         }
 
         debug(logger, mostSpecificResolved(runtimeType, best, best.supportedType(), bestDistance, candidates));

@@ -3,7 +3,6 @@ package com.acme.demo.typehandlerdemo.handle.support;
 
 import com.acme.demo.typehandlerdemo.handle.TypeHandlerList;
 import com.acme.demo.typehandlerdemo.handle.resolve.ResolutionStrategy;
-import org.springframework.stereotype.Component;
 
 import java.util.List;
 
@@ -37,7 +36,6 @@ import java.util.List;
  * <p>This class is <strong>not</strong> intended for production use. Its behavior is deliberately simplistic
  * and exists solely to support unit tests of the TypeHandler resolution and dispatch infrastructure.
  */
-@Component
 public class ColorHandlerList extends TypeHandlerList<Color, String, ColorHandler<? extends Color>> {
 
     /**

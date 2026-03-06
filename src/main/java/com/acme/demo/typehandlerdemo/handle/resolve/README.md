@@ -1,7 +1,7 @@
 # Great Candidates for Additional Resolution Strategies
 
 * ExactTypeOnly
-* MostSpecificExactThenAssignable
+* MostSpecificThenAssignable
 * PriorityFirst
 * SpecificityFirstThenPriority
 * PreferConcreteOverInterface

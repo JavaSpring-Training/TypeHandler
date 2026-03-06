@@ -53,6 +53,12 @@ public class FirstMatchResolutionStrategy implements ResolutionStrategy {
 
     private static final Logger logger = LoggerFactory.getLogger(FirstMatchResolutionStrategy.class);
 
+    
+    @Override
+    public String getName() {
+        return "first-match";
+    }
+
     /**
      * Resolves the first handler in the candidate list whose {@code SupportedType()}
      * matches the provided runtime type.
